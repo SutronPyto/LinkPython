@@ -4,7 +4,7 @@ from time import sleep, time, localtime
 from os import ismount, exists, mkdir, rename, statvfs
 from binascii import crc32
 
-# Camera485.py (C) 2021 Ott Hydromet, version 2.2 (useTextOverlay = False now blanks the camera's remembered overlay, fixed AdjustDelay NameError)
+# Camera485.py (C) 2021 Ott Hydromet, version 2.3 (useTextOverlay = False now blanks the camera's remembered overlay, fixed AdjustDelay NameError)
 #
 # Purpose:
 #
