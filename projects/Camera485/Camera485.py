@@ -4,7 +4,7 @@ from time import sleep, time, localtime
 from os import ismount, exists, mkdir, rename, statvfs
 from binascii import crc32
 
-# Camera485.py (C) 2021 Ott Hydromet, version 2.1 (modified for lower compression, and added maxPictureSize setting)
+# Camera485.py (C) 2021 Ott Hydromet, version 2.2 (useTextOverlay = False now blanks the camera's remembered overlay, fixed AdjustDelay NameError)
 #
 # Purpose:
 #
@@ -43,7 +43,7 @@ imageFolder = "/sd/Sutron/Camera485/{YYYY}{MM}{DD}"
 # what to name each snapshot
 imageFileName = "Camera485_{YY}{MM}{DD}{hh}{mm}{ss}.jpg"
 
-# where to store images for transmission (None means do to store for tx)
+# where to store images for transmission (None means do not store for tx)
 txFolder = "/sd/TX1"
 
 # option to leave the camera on (except in case of an error) to permit capturing pictures more often
@@ -62,6 +62,10 @@ useTextOverlay = True
 overlayX = 10          # horizontal pixel position of overlay text
 overlayY = 10          # vertical pixel position of overlay text
 overlayFontSize = 16   # font height for overlay text
+
+# when useTextOverlay is False, this text is sent to the camera to clear any overlay it remembers.
+# note that an empty string is ignored by the camera, a single space is needed
+blankOverlayText = " "
 
 # address of camera on the RS-485 bus
 defaultAddress = 1
@@ -371,7 +375,7 @@ def AdjustDelay(port, addr, tries=3):
     """
     cmd = FormatCommand(addr, 0x78, b"\x78\x78\x1a\x1a")
     pkt = SendCommand(port, cmd, 10, tries)
-    return True if pkt or (state == "AUTO") else False
+    return True if pkt else False
 
 def GetPicture(port, t, outputFile):
     if not IsCameraReady(port):
@@ -386,6 +390,11 @@ def GetPicture(port, t, outputFile):
             print("Updated the camera's overlay")
         else:
             print("Failed to set the camera's text overlay")
+    else:
+        if UpdateOverlay(port, defaultAddress, overlayX, overlayY, overlayFontSize, blankOverlayText, defaultTries):
+            print("Blanked out the camera's overlay")
+        else:
+            print("Failed to blank out the camera's overlay")
     if AdjustDelay(port, defaultAddress, defaultTries):
         print("LED delay adjusted")
     else:
